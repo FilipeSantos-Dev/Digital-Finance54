@@ -6,7 +6,8 @@ import {
   CurrencyDollarIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const [open, setOpen] = useState(true);
@@ -40,6 +41,29 @@ export default function Home() {
     };
 
     setTransactions([...transactions, newTransaction]);
+  }
+
+  async function getTransactions() {
+    const transactions = await axios.get("http://localhost:3001/transactions")
+
+    setTransactions(transactions.data);
+  }
+
+  
+  useEffect(() => {
+    getTransactions();
+  }, [])
+
+  function submit() {
+    axios.post("http://localhost:3001/transactions", {
+      title,
+      value,
+      category,
+      type: "entry",
+      date: "10/04/2026"
+    })
+
+    setOpen(false)
   }
 
   return (
@@ -196,6 +220,7 @@ export default function Home() {
             />
 
             <button
+              onClick={submit}
               type="submit"
               className="w-full py-5 bg-green text-white border-none rounded text-base font-semibold cursor-pointer hover:brightness-90 transition-all"
             >
