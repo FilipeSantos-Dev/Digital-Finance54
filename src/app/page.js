@@ -1,5 +1,6 @@
 "use client";
 
+import instance from "@/lib/api";
 import {
   ArrowCircleUpIcon,
   ArrowCircleDownIcon,
@@ -10,7 +11,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 
 export default function Home() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
@@ -18,7 +19,13 @@ export default function Home() {
   const [type, setType] = useState("deposit");
 
   const [transactions, setTransactions] = useState([
-    { title: "Freelance de website", value: 5000, category: "Trabalho", type: "deposit", date: "2024-06-01" },
+    {
+      title: "Freelance de website",
+      value: 5000,
+      category: "Trabalho",
+      type: "deposit",
+      date: "2024-06-01",
+    },
   ]);
 
   function handleCloseModal() {
@@ -37,33 +44,39 @@ export default function Home() {
       value,
       category,
       type,
-      date: "27/03/2026"
+      date: "27/03/2026",
     };
 
     setTransactions([...transactions, newTransaction]);
   }
 
-  async function getTransactions() {
-    const transactions = await axios.get("http://localhost:3001/transactions")
-
-    setTransactions(transactions.data);
-  }
-
-  
   useEffect(() => {
+    async function getTransactions() {
+      const transactions = await instance({
+        url: 'transactions',
+        method: 'get'
+      })
+
+      setTransactions(transactions.data);
+    }
+
     getTransactions();
-  }, [])
+  }, []);
 
   function submit() {
-    axios.post("http://localhost:3001/transactions", {
+    instance({
+      url: 'transactions',
+      method: 'post',
+      data: {
       title,
       value,
       category,
       type: "entry",
-      date: "10/04/2026"
+      date: "10/04/2026",
+    }
     })
 
-    setOpen(false)
+    setOpen(false);
   }
 
   return (
@@ -75,7 +88,9 @@ export default function Home() {
             <div className="w-10 h-10 rounded-full bg-purple-light flex items-center justify-center text-white font-bold text-xl">
               <CurrencyDollarIcon size={24} />
             </div>
-            <span className="text-white text-2xl font-semibold">Digital Money</span>
+            <span className="text-white text-2xl font-semibold">
+              Digital Money
+            </span>
           </div>
 
           <button
@@ -118,14 +133,15 @@ export default function Home() {
               <p className="text-base">Total</p>
               <CurrencyDollarIcon size={32} />
             </header>
-            <strong className="block mt-4 text-3xl font-medium">
-              R$ 0,00
-            </strong>
+            <strong className="block mt-4 text-3xl font-medium">R$ 0,00</strong>
           </div>
         </div>
 
         {/* Transactions Table */}
-        <table className="w-full" style={{ borderSpacing: "0 0.5rem", borderCollapse: "separate" }}>
+        <table
+          className="w-full"
+          style={{ borderSpacing: "0 0.5rem", borderCollapse: "separate" }}
+        >
           <thead>
             <tr>
               <th className="text-text-body font-normal py-4 px-8 text-left leading-6">
@@ -159,7 +175,10 @@ export default function Home() {
       {/* Modal */}
       <div
         onClick={handleCloseModal}
-        className={"fixed inset-0 bg-overlay items-center justify-center z-50 " + (open ? "flex" : "hidden")}
+        className={
+          "fixed inset-0 bg-overlay items-center justify-center z-50 " +
+          (open ? "flex" : "hidden")
+        }
       >
         <div
           onClick={(e) => e.stopPropagation()}
