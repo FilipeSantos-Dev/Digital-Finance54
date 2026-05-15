@@ -1,6 +1,7 @@
 const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
+  projectId: 'rvx5ft',
   allowCypressEnv: false,
 
   e2e: {
