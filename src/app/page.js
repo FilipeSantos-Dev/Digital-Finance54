@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import Link from "next/link";
 import {
   CurrencyDollarIcon,
@@ -14,6 +14,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import instance from "@/lib/api";
+import ThemeProvider, { ThemeContext } from "@/context/theme";
+import { Switch } from 'antd';
 
 const loginSchema = z.object({
   email: z
@@ -28,6 +30,14 @@ const loginSchema = z.object({
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+
+  const onChange = checked => {
+  console.log(`switch to ${checked}`);
+};
+
+  const { theme, toggleTheme } = useContext(ThemeContext);
+
+  console.log(theme);
 
   const {
     register,
@@ -53,9 +63,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={"min-h-screen transition-all duration-300 " + (theme == "dark" ? "bg-black" : "bg-background")}>
       {/* Header */}
-      <header className="bg-purple">
+      <header className={"transition-all duration-300 " + (theme == "dark" ? "bg-red-700" : "bg-purple")}>
         <div className="max-w-280 mx-auto pt-8 px-4 pb-48 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-purple-light flex items-center justify-center text-white font-bold text-xl">
@@ -65,6 +75,8 @@ export default function Login() {
               Digital Money
             </span>
           </div>
+
+          <Switch defaultChecked onChange={toggleTheme} />
         </div>
       </header>
 
@@ -185,3 +197,4 @@ export default function Login() {
     </div>
   );
 }
+
